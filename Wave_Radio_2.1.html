@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAVE RADIO 2.1 • Personal Web Radio</title>
+<style>
+:root{
+  --bg:#090e1a;--panel:#101827;--panel2:#151f31;--line:#25334a;--muted:#91a0b8;--text:#edf3ff;
+  --accent:#8b7cff;--accent2:#38c8b4;--danger:#ff6b78;--warn:#f5a623;--info:#4da6ff
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 70% -20%,#27305a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;color:inherit}
+.app{display:grid;grid-template-columns:255px minmax(0,1fr);min-height:100vh;padding-bottom:108px}
+aside{background:rgba(10,16,29,.88);border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;letter-spacing:1.2px}
+.brandmark{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--accent),#4e9fff);display:grid;place-items:center;box-shadow:0 8px 25px #6557dd55;flex:none}
+.brandmark svg{width:21px}
+.sub{font-size:10px;color:var(--accent2);letter-spacing:1.8px;margin-top:2px;font-weight:700}
+.navlabel{font-size:10px;color:#71819c;font-weight:800;letter-spacing:1.8px;margin:0 10px 8px}
+.nav{display:grid;gap:5px}
+.nav button{display:flex;align-items:center;gap:12px;text-align:left;padding:11px 12px;border-radius:11px;background:transparent;color:#aebbd0;transition:.2s}
+.nav button:hover,.nav button.active{background:#202a42;color:white}
+.nav button.active{box-shadow:inset 3px 0 var(--accent)}
+.nav button.danger-nav:hover{background:#2d1924;color:#ff9aa4}
+.nav .ico{width:22px;text-align:center;font-size:16px}
+.side-note{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--muted);font-size:12px;background:#111a2a;line-height:1.5}
+.side-note strong{color:#dfe7f7;display:block;margin-bottom:5px}
+main{padding:30px clamp(18px,4vw,54px) 30px;max-width:1500px;width:100%;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}
+.eyebrow{font-size:11px;color:var(--accent2);font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.topbar h1{font-size:clamp(24px,3vw,35px);margin:5px 0 0;letter-spacing:-1px}
+.top-actions{display:flex;gap:9px;align-items:center}
+.search{width:min(260px,35vw);background:#121d2e;border:1px solid var(--line);border-radius:11px;padding:10px 13px;color:white;outline:none}
+.search:focus,input:focus,select:focus{border-color:var(--accent)}
+.btn{padding:10px 14px;border-radius:10px;background:#222e46;color:#eaf0ff;font-weight:650;transition:.15s}
+.btn:hover{filter:brightness(1.15)}
+.btn.primary{background:linear-gradient(135deg,#8172ff,#5e70db);box-shadow:0 7px 20px #6658dd40}
+.btn.small{padding:6px 10px;font-size:12px}
+.hero{border:1px solid #354064;border-radius:22px;background:linear-gradient(115deg,#1a2541 0%,#171e35 48%,#20234a 100%);padding:24px 28px;display:flex;justify-content:space-between;align-items:center;gap:20px;position:relative;overflow:hidden;margin-bottom:28px}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#8272ff20;right:7%;top:-150px;filter:blur(4px)}
+.hero-copy{position:relative;z-index:1}
+.hero h2{font-size:22px;margin:7px 0}
+.hero p{margin:0;color:#aebbd2;font-size:13px}
+.hero-art{position:relative;z-index:1;width:120px;height:85px;display:grid;place-items:center;color:#a79dff}
+.hero-art svg{width:100%;height:100%}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 0 15px}
+.sectionhead h2{font-size:19px;margin:0}
+.sectionhead p{color:var(--muted);font-size:12px;margin:4px 0 0}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:#141f31;border:1px solid var(--line);padding:7px 12px;border-radius:99px;color:#aebbd0;font-size:12px}
+.chip.active{background:#302b5a;border-color:#7468d9;color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.station{background:linear-gradient(145deg,#141f31,#101827);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0;transition:.2s;position:relative;display:flex;flex-direction:column}
+.station:hover{transform:translateY(-2px);border-color:#53618a}
+.station.playing{border-color:var(--accent2);box-shadow:0 0 0 1px #38c8b433,0 10px 28px #0003}
+.station.loading{border-color:var(--info)}
+.station.error-offline,.station.error-format{border-color:#ff6b7866;background:linear-gradient(145deg,#1b1726,#121624)}
+.stationtop{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;flex:none;border-radius:13px;display:grid;place-items:center;font-weight:850;font-size:15px;color:white;background:linear-gradient(135deg,#4c5d91,#8a72d7)}
+.logo.vi{background:linear-gradient(135deg,#a52e44,#e46b59)}
+.logo.zh{background:linear-gradient(135deg,#a54a25,#e6a23c)}
+.logo.en{background:linear-gradient(135deg,#315f9b,#46a4ad)}
+.station h3{font-size:14px;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.station .meta{font-size:11px;color:var(--muted)}
+.desc{font-size:12px;color:#aab6ca;margin:12px 0 14px;min-height:34px;flex:1}
+.stationfoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.status{font-size:10.5px;font-weight:750;color:var(--muted);letter-spacing:.3px;display:flex;align-items:center;gap:4px}
+.status.live{color:var(--accent2)}
+.status.loading{color:var(--info)}
+.status.offline{color:var(--danger)}
+.status.unsupported{color:var(--warn)}
+.play{width:35px;height:35px;border-radius:50%;background:#7669df;display:grid;place-items:center;font-size:14px;flex:none}
+.play:hover{background:#8b7cff}
+.stationtools{display:flex;gap:5px}
+.tool{background:#202b40;color:#aebbd0;border-radius:8px;padding:7px 9px;font-size:12px}
+.tool:hover{color:white;background:#303d58}
+.fallback-box{margin-top:11px;padding:9px 10px;border-radius:10px;background:#261824;border:1px solid #ff6b7844;display:flex;flex-direction:column;gap:6px}
+.fallback-msg{font-size:11px;color:#ffb4bc;line-height:1.35}
+.fallback-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border-radius:8px;background:#ff6b7822;border:1px solid #ff6b7855;color:#ffd6da;font-size:11.5px;font-weight:650;text-decoration:none;transition:.15s}
+.fallback-link:hover{background:#ff6b7838;color:#fff}
+.official-link{margin-top:10px;display:inline-block;font-size:11px;color:#9c91ff;text-decoration:none}
+.official-link:hover{text-decoration:underline}
+.empty{padding:38px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted);grid-column:1/-1}
+.player{position:fixed;bottom:0;left:0;right:0;height:90px;background:rgba(12,18,31,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(200px,1.2fr) auto minmax(180px,1fr);align-items:center;padding:12px 28px;gap:20px;z-index:5}
+.now{display:flex;align-items:center;gap:12px;min-width:0}
+.now .logo{width:45px;height:45px}
+.nowname{min-width:0;display:flex;flex-direction:column;gap:2px}
+.nowname strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.nowname span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now-actions{display:flex;align-items:center;gap:8px;margin-top:2px}
+.now-fallback-btn{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;background:#ff6b7826;border:1px solid #ff6b7866;color:#ffc2c8;font-size:11px;font-weight:600;text-decoration:none}
+.now-fallback-btn:hover{background:#ff6b7844;color:#fff}
+.controls{display:flex;align-items:center;gap:18px}
+.control{background:transparent;color:#c4cde0;font-size:18px}
+.control:hover{color:#fff}
+.control.main{width:44px;height:44px;border-radius:50%;background:#8172ee;color:white;font-size:17px}
+.volume{display:flex;justify-content:flex-end;align-items:center;gap:10px;color:var(--muted)}
+input[type=range]{accent-color:#8b7cff;width:110px}
+.toast{position:fixed;bottom:106px;right:22px;background:#26334b;border:1px solid #465879;padding:11px 15px;border-radius:11px;color:#edf3ff;box-shadow:0 10px 30px #0005;display:none;z-index:9;font-size:13px;max-width:380px}
+dialog{border:1px solid #35445e;border-radius:18px;background:#111b2c;color:var(--text);width:min(500px,calc(100% - 28px));padding:0;box-shadow:0 25px 80px #0009}
+dialog::backdrop{background:#030711bb;backdrop-filter:blur(4px)}
+.modalhead{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modalhead h2{font-size:18px;margin:0}
+.modalbody{padding:20px 22px;display:grid;gap:13px}
+.field{display:grid;gap:6px}
+.field label{font-size:12px;color:#aebbd0}
+.field input,.field select{background:#0c1422;border:1px solid #2d3b54;border-radius:9px;padding:11px;color:white;outline:none;width:100%}
+.help{font-size:11px;color:#8493ac;line-height:1.5}
+.modalfoot{display:flex;justify-content:flex-end;gap:8px;padding:15px 22px;border-top:1px solid var(--line)}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside{padding:13px 15px;border-right:0;border-bottom:1px solid var(--line);gap:12px}
+  .brand{font-size:16px}
+  .nav{display:flex;overflow:auto}
+  .navlabel,.side-note{display:none}
+  .nav button{white-space:nowrap;padding:8px 10px;font-size:12px}
+  .nav .ico{font-size:14px}
+  .topbar{align-items:flex-start;flex-direction:column}
+  .top-actions{width:100%}
+  .search{width:100%;flex:1}
+  .hero{padding:19px}
+  .hero-art{width:75px}
+  .player{grid-template-columns:1fr auto;padding:10px 14px;height:84px}
+  .volume{display:none}
+  .controls{gap:12px}
+  .now .logo{width:40px;height:40px}
+  .cards{grid-template-columns:1fr}
+  main{padding:22px 15px}
+  .player .control:not(.main){display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">
+    <div class="brandmark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 10v4m4-8v12m4-16v20m4-15v10m4-7v4"/></svg></div>
+    <div>WAVE RADIO <span style="font-size:12px;color:var(--accent2)">2.1</span><div class="sub">YOUR PERSONAL AIRWAVES</div></div>
+  </div>
+  <div>
+    <div class="navlabel">THƯ VIỆN</div>
+    <nav class="nav">
+      <button class="active" data-filter="all"><span class="ico">⌂</span>Tất cả đài</button>
+      <button data-filter="vi"><span class="ico">🇻🇳</span>Tiếng Việt</button>
+      <button data-filter="zh"><span class="ico">🇨🇳</span>Tiếng Trung</button>
+      <button data-filter="en"><span class="ico">🇬🇧</span>Tiếng Anh</button>
+      <button data-filter="fav"><span class="ico">♡</span>Yêu thích</button>
+    </nav>
+  </div>
+  <div>
+    <div class="navlabel">CÁ NHÂN & HỆ THỐNG</div>
+    <nav class="nav">
+      <button id="manageBtn"><span class="ico">＋</span>Thêm đài mới</button>
+      <button id="restoreBtn" class="danger-nav"><span class="ico">↺</span>Khôi phục đài mặc định</button>
+    </nav>
+  </div>
+  <div class="side-note">
+    <strong>✦ WAVE RADIO 2.1</strong>
+    Tự động nhận diện lỗi luồng phát, bảo toàn danh sách cá nhân khi nâng cấp và hỗ trợ chuyển nhanh sang trang nghe chính thức khi luồng gián đoạn.
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div>
+      <div class="eyebrow">PERSONAL RADIO PLAYER • V2.1</div>
+      <h1>Chạm sóng thế giới.</h1>
+    </div>
+    <div class="top-actions">
+      <input class="search" id="search" placeholder="⌕  Tìm tên đài..." aria-label="Tìm đài">
+      <button class="btn primary" id="addBtn">＋ Thêm đài</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">LISTEN • DISCOVER • RELAX</div>
+      <h2>Âm thanh bạn yêu, ở mọi nơi.</h2>
+      <p>Tùy biến danh sách đài Việt – Trung – Anh với chẩn đoán kết nối thông minh.</p>
+    </div>
+    <div class="hero-art">
+      <svg viewBox="0 0 150 100" fill="none">
+        <path d="M8 50h14l8-22 13 45 12-60 13 75 13-57 12 38 10-19h14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="126" cy="50" r="15" stroke="currentColor" stroke-width="2" opacity=".5"/>
+        <circle cx="126" cy="50" r="5" fill="currentColor"/>
+      </svg>
+    </div>
+  </section>
+
+  <div class="sectionhead">
+    <div>
+      <h2 id="listTitle">Khám phá các đài</h2>
+      <p id="countText">Các kênh radio trong thư viện</p>
+    </div>
+    <div class="filters">
+      <button class="chip active" data-chip="all">Tất cả</button>
+      <button class="chip" data-chip="vi">🇻🇳 Việt</button>
+      <button class="chip" data-chip="zh">🇨🇳 Trung</button>
+      <button class="chip" data-chip="en">🇬🇧 Anh</button>
+    </div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+</main>
+</div>
+
+<div class="player">
+  <div class="now">
+    <div class="logo">WR</div>
+    <div class="nowname">
+      <strong id="nowName">Chưa chọn đài</strong>
+      <span id="nowMeta">Chọn một đài để bắt đầu nghe</span>
+      <div class="now-actions" id="nowActions" style="display:none"></div>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="control" id="prevBtn" title="Đài trước">⏮</button>
+    <button class="control main" id="toggleBtn" title="Phát / Tạm dừng">▶</button>
+    <button class="control" id="nextBtn" title="Đài tiếp">⏭</button>
+  </div>
+  <div class="volume">
+    <span>◖</span>
+    <input id="volume" type="range" min="0" max="1" step=".01" value=".8">
+    <span id="volText">80%</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<audio id="audio" preload="none"></audio>
+
+<dialog id="stationDialog">
+  <form id="stationForm">
+    <div class="modalhead">
+      <h2 id="dialogTitle">Thêm đài phát thanh</h2>
+      <button type="button" class="tool" id="closeDialog">✕</button>
+    </div>
+    <div class="modalbody">
+      <input type="hidden" id="stationId">
+      <div class="field">
+        <label for="stationName">Tên đài *</label>
+        <input id="stationName" required maxlength="70" placeholder="Ví dụ: VOV1 - Thời sự">
+      </div>
+      <div class="field">
+        <label for="stationLang">Ngôn ngữ *</label>
+        <select id="stationLang">
+          <option value="vi">🇻🇳 Tiếng Việt</option>
+          <option value="zh">🇨🇳 Tiếng Trung</option>
+          <option value="en">🇬🇧 Tiếng Anh</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="stationUrl">Đường dẫn phát trực tiếp (Stream URL) *</label>
+        <input id="stationUrl" required type="url" placeholder="https://... (MP3 / AAC / M3U8)">
+      </div>
+      <div class="field">
+        <label for="stationPage">Trang nghe chính thức của đài (khuyên dùng)</label>
+        <input id="stationPage" type="url" placeholder="https://... (Dùng để mở khi stream lỗi)">
+      </div>
+      <div class="field">
+        <label for="stationDesc">Mô tả (không bắt buộc)</label>
+        <input id="stationDesc" maxlength="120" placeholder="Tin tức, âm nhạc, văn hóa...">
+      </div>
+      <div class="help">
+        Mẹo: Nên điền cả <strong>Trang nghe chính thức</strong> để khi luồng phát trực tiếp bị nhà đài đổi link hoặc chặn CORS, bạn có thể mở trang gốc chỉ với 1 cú nhấp chuột.
+      </div>
+    </div>
+    <div class="modalfoot">
+      <button type="button" class="btn" id="cancelDialog">Hủy</button>
+      <button type="submit" class="btn primary">Lưu đài</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
+<script>
+const STORAGE_KEY = 'waveRadioStations';
+const DELETED_KEY = 'waveRadioDeletedDefaults';
+const SCHEMA_KEY  = 'waveRadioSchemaVersion';
+const CURRENT_VERSION = '2.1';
+
+const starter = [
+  {id:'vov1',name:'VOV1 – Thời sự',lang:'vi',code:'V1',desc:'Kênh thời sự, chính trị và các vấn đề xã hội.',url:'https://audio-lss.vov.vn/live/vov1.m3u8',page:'https://vovmedia.vn/radio/vov1',official:true},
+  {id:'vov2',name:'VOV2 – Văn hóa & Đời sống',lang:'vi',code:'V2',desc:'Văn hóa, giáo dục, sức khỏe và đời sống.',url:'https://audio-lss.vov.vn/live/vov2.m3u8',page:'https://vovmedia.vn/radio/vov2',official:true},
+  {id:'vov3',name:'VOV3 – Âm nhạc',lang:'vi',code:'V3',desc:'Âm nhạc, thông tin và giải trí.',url:'https://audio-lss.vov.vn/live/vov3.m3u8',page:'https://vovmedia.vn/radio/vov3',official:true},
+  {id:'vovgt',name:'VOV Giao thông Hà Nội',lang:'vi',code:'GT',desc:'Thông tin giao thông và nhịp sống đô thị.',url:'https://play.vovgiaothong.vn/live/gthn/playlist.m3u8',page:'https://vovgiaothong.vn/',official:true},
+  {id:'vov5vi',name:'VOV5 – Tiếng Việt',lang:'vi',code:'V5',desc:'Kênh đối ngoại, chương trình tiếng Việt.',url:'https://audio-lss.vov.vn/live/vov5.m3u8',page:'https://vovworld.vn/',official:true},
+  {id:'cnr1',name:'中国之声 – CNR 1',lang:'zh',code:'中',desc:'Kênh phát thanh tin tức quốc gia Trung Quốc.',url:'https://ngcdn001.cnr.cn/live/zgzs/index.m3u8',page:'https://china.cnr.cn/',official:true},
+  {id:'cnr-music',name:'音乐之声 – CNR Music Radio',lang:'zh',code:'音',desc:'Kênh âm nhạc của Đài Phát thanh Nhân dân Trung ương.',url:'https://ngcdn003.cnr.cn/live/yyzs/index.m3u8',page:'https://musicradio.cnr.cn/',official:true},
+  {id:'cri-news',name:'环球资讯广播 – CRI Global News',lang:'zh',code:'CRI',desc:'Tin tức quốc tế bằng tiếng Trung.',url:'https://sk.cri.cn/905.m3u8',page:'https://chinese.cri.cn/radio/index.html',official:true},
+  {id:'cri-world',name:'华语环球 – World Hua Sheng',lang:'zh',code:'华',desc:'Chương trình tiếng Hoa và các phương ngữ Hoa ngữ.',url:'https://sk.cri.cn/hyhq.m3u8',page:'https://chinese.cri.cn/radio/sjhs/index.html',official:true},
+  {id:'bbcws',name:'BBC World Service',lang:'en',code:'BBC',desc:'Tin tức và phân tích quốc tế bằng tiếng Anh.',url:'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service',page:'https://www.bbc.com/audio',official:true},
+  {id:'crihit',name:'CRI Hit FM 88.7',lang:'en',code:'HIT',desc:'Âm nhạc quốc tế và chương trình tiếng Anh.',url:'https://sk.cri.cn/887.m3u8',page:'https://english.cri.cn/',official:true},
+  {id:'vov5en',name:'VOV5 English 24/7',lang:'en',code:'V5',desc:'Chương trình đối ngoại tiếng Anh của Đài Tiếng nói Việt Nam.',url:'https://audio-lss.vov.vn/live/vov5.m3u8',page:'https://vovworld.vn/en-US.vov',official:true}
+];
+
+const audio = document.getElementById('audio');
+const cards = document.getElementById('cards');
+const dialog = document.getElementById('stationDialog');
+
+let hlsPlayer = null;
+let connectTimer = null;
+let playAttemptToken = 0;
+
+// Trạng thái từng đài: { [id]: { state: 'idle'|'loading'|'playing'|'paused'|'offline'|'unsupported', reason: string } }
+const statusMap = {};
+
+let stations = loadStations();
+let filter = 'all';
+let currentId = null;
+
+function getDeletedIds() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(DELETED_KEY));
+    return Array.isArray(arr) ? new Set(arr) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function saveDeletedIds(set) {
+  localStorage.setItem(DELETED_KEY, JSON.stringify([...set]));
+}
+
+// Tính năng 3 & 4: Nâng cấp không làm mất danh sách cá nhân & Xóa đài là xóa hẳn
+function loadStations() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      localStorage.setItem(SCHEMA_KEY, CURRENT_VERSION);
+      return starter.map(s => ({ ...s }));
+    }
+    const saved = JSON.parse(raw);
+    if (!Array.isArray(saved)) {
+      return starter.map(s => ({ ...s }));
+    }
+
+    const deletedIds = getDeletedIds();
+    const savedMap = new Map(saved.map(s => [s.id, s]));
+    const starterIds = new Set(starter.map(s => s.id));
+    const merged = [];
+
+    // 1. Giữ lại các đài mặc định chưa bị người dùng xóa hẳn, ưu tiên thông tin người dùng đã sửa (tên, url, page, fav...)
+    for (const def of starter) {
+      if (deletedIds.has(def.id)) continue;
+      if (savedMap.has(def.id)) {
+        const userVersion = savedMap.get(def.id);
+        merged.push({
+          ...def,
+          ...userVersion,
+          page: userVersion.page || def.page || ''
+        });
+      } else {
+        // Nếu người dùng từ bản 2.0 đã xóa đài này trước khi có DELETED_KEY
+        if (localStorage.getItem(SCHEMA_KEY)) {
+          deletedIds.add(def.id);
+        } else {
+          // Trường hợp nâng cấp từ 2.0 lên 2.1: nếu v2.0 lưu danh sách không có đài này tức là người dùng đã xóa ở v2.0
+          deletedIds.add(def.id);
+        }
+      }
+    }
+
+    // 2. Giữ nguyên toàn bộ đài cá nhân do người dùng tự thêm
+    for (const item of saved) {
+      if (!starterIds.has(item.id)) {
+        merged.push({ ...item });
+      }
+    }
+
+    saveDeletedIds(deletedIds);
+    localStorage.setItem(SCHEMA_KEY, CURRENT_VERSION);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+    return merged;
+  } catch {
+    return starter.map(s => ({ ...s }));
+  }
+}
+
+function saveStations() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(stations));
+  localStorage.setItem(SCHEMA_KEY, CURRENT_VERSION);
+}
+
+// Tính năng 5: Khôi phục danh sách đài mặc định (bảo toàn đài cá nhân)
+function restoreDefaultStations() {
+  const ok = confirm(
+    'Khôi phục toàn bộ các đài mặc định (VOV, CNR, CRI, BBC)?\n\n' +
+    '• Các đài mặc định đã xóa hoặc chỉnh sửa sẽ được đặt lại như ban đầu.\n' +
+    '• Các đài cá nhân do bạn tự thêm sẽ được GIỮ NGUYÊN.'
+  );
+  if (!ok) return;
+
+  stopPlayback(false);
+  localStorage.removeItem(DELETED_KEY);
+
+  const starterIds = new Set(starter.map(s => s.id));
+  const customStations = stations.filter(s => !starterIds.has(s.id));
+  const favMap = new Map(stations.map(s => [s.id, !!s.fav]));
+
+  stations = [
+    ...starter.map(s => ({ ...s, fav: favMap.get(s.id) || false })),
+    ...customStations
+  ];
+
+  Object.keys(statusMap).forEach(k => delete statusMap[k]);
+  saveStations();
+  render();
+  updatePlayer();
+  toast('Đã khôi phục danh sách đài mặc định (đã giữ lại các đài cá nhân).');
+}
+
+function langName(l) {
+  return { vi: '🇻🇳 Tiếng Việt', zh: '🇨🇳 Tiếng Trung', en: '🇬🇧 Tiếng Anh' }[l] || 'Radio';
+}
+
+function currentStation() {
+  return stations.find(s => s.id === currentId) || null;
+}
+
+function getStatus(id) {
+  return statusMap[id] || { state: 'idle', reason: '' };
+}
+
+function setStatus(id, state, reason = '') {
+  if (!id) return;
+  statusMap[id] = { state, reason };
+  render();
+  updatePlayer();
+}
+
+function esc(s = '') {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function visibleStations() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  return stations.filter(s =>
+    (filter === 'all' || (filter === 'fav' ? s.fav : s.lang === filter)) &&
+    (!q || (s.name + ' ' + (s.desc || '')).toLowerCase().includes(q))
+  );
+}
+
+// Tính năng 2 & 6: Hiển thị rõ trạng thái Đang phát / Mất kết nối / Không hỗ trợ định dạng + Nút mở trang chính thức
+function renderStatusBadge(s) {
+  const st = getStatus(s.id);
+  if (!s.url) {
+    return `<span class="status offline">⚠ CHƯA CÓ LINK STREAM</span>`;
+  }
+  switch (st.state) {
+    case 'loading':
+      return `<span class="status loading">◌ ĐANG KẾT NỐI...</span>`;
+    case 'playing':
+      return `<span class="status live">● ĐANG PHÁT</span>`;
+    case 'offline':
+      return `<span class="status offline">✕ MẤT KẾT NỐI</span>`;
+    case 'unsupported':
+      return `<span class="status unsupported">⚠ KHÔNG HỖ TRỢ ĐỊNH DẠNG</span>`;
+    case 'paused':
+      return `<span class="status">❚❚ ĐÃ TẠM DỪNG</span>`;
+    default:
+      return `<span class="status">SẴN SÀNG PHÁT</span>`;
+  }
+}
+
+function render() {
+  const arr = visibleStations();
+  document.getElementById('countText').textContent = `${arr.length} đài trong danh sách`;
+  document.getElementById('listTitle').textContent =
+    filter === 'fav' ? 'Đài yêu thích' :
+    filter === 'all' ? 'Khám phá các đài' :
+    `Radio ${langName(filter).slice(3)}`;
+
+  cards.innerHTML = arr.length ? arr.map(s => {
+    const st = getStatus(s.id);
+    const isPlaying = s.id === currentId && st.state === 'playing';
+    const isLoading = s.id === currentId && st.state === 'loading';
+    const isError = st.state === 'offline' || st.state === 'unsupported';
+    const cardClass = isPlaying ? 'playing' : isLoading ? 'loading' : st.state === 'offline' ? 'error-offline' : st.state === 'unsupported' ? 'error-format' : '';
+
+    return `
+      <article class="station ${cardClass}">
+        <div class="stationtop">
+          <div class="logo ${s.lang}">${esc(s.code || s.name.slice(0, 3))}</div>
+          <div style="min-width:0">
+            <h3 title="${esc(s.name)}">${esc(s.name)}</h3>
+            <div class="meta">${langName(s.lang)}${s.official ? ' · Mặc định' : ' · Cá nhân'}</div>
+          </div>
+        </div>
+        <div class="desc">${esc(s.desc || 'Radio trực tuyến')}</div>
+        <div class="stationfoot">
+          ${renderStatusBadge(s)}
+          <div class="stationtools">
+            <button class="tool" data-action="fav" data-id="${s.id}" title="Yêu thích">${s.fav ? '♥' : '♡'}</button>
+            <button class="tool" data-action="edit" data-id="${s.id}" title="Sửa đài">✎</button>
+            <button class="tool" data-action="delete" data-id="${s.id}" title="Xóa hẳn đài">×</button>
+            <button class="play" data-action="play" data-id="${s.id}" title="${isPlaying ? 'Tạm dừng' : 'Phát'}">${isPlaying ? 'Ⅱ' : '▶'}</button>
+          </div>
+        </div>
+        ${isError ? `
+          <div class="fallback-box">
+            <div class="fallback-msg">${esc(st.reason || 'Luồng phát hiện không khả dụng.')}</div>
+            ${s.page
+              ? `<a class="fallback-link" href="${esc(s.page)}" target="_blank" rel="noopener">↗ Mở trang nghe chính thức</a>`
+              : `<span style="font-size:11px;color:#aebbd0">Chưa có link trang chính thức (bấm ✎ để bổ sung)</span>`
+            }
+          </div>
+        ` : (s.page ? `<a class="official-link" href="${esc(s.page)}" target="_blank" rel="noopener">↗ Trang nghe / website chính thức</a>` : '')}
+      </article>
+    `;
+  }).join('') : '<div class="empty">Không tìm thấy đài phù hợp. Hãy thử từ khóa khác, thêm đài mới hoặc khôi phục đài mặc định.</div>';
+
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+  document.querySelectorAll('[data-chip]').forEach(b => b.classList.toggle('active', b.dataset.chip === filter));
+}
+
+function toast(t) {
+  const e = document.getElementById('toast');
+  e.textContent = t;
+  e.style.display = 'block';
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => e.style.display = 'none', 4000);
+}
+
+function updatePlayer() {
+  const s = currentStation();
+  const st = s ? getStatus(s.id) : { state: 'idle', reason: '' };
+  const isPlaying = st.state === 'playing';
+
+  document.getElementById('nowName').textContent = s ? s.name : 'Chưa chọn đài';
+  const logo = document.querySelector('.now .logo');
+  logo.textContent = s ? (s.code || s.name.slice(0, 3)) : 'WR';
+  logo.className = 'logo ' + (s?.lang || '');
+  document.getElementById('toggleBtn').textContent = isPlaying ? 'Ⅱ' : '▶';
+
+  const metaEl = document.getElementById('nowMeta');
+  const actionsEl = document.getElementById('nowActions');
+
+  if (!s) {
+    metaEl.textContent = 'Chọn một đài để bắt đầu nghe';
+    metaEl.style.color = '';
+    actionsEl.style.display = 'none';
+    actionsEl.innerHTML = '';
+    return;
+  }
+
+  if (st.state === 'playing') {
+    metaEl.textContent = `● Đang phát • ${langName(s.lang)}`;
+    metaEl.style.color = 'var(--accent2)';
+    actionsEl.style.display = 'none';
+  } else if (st.state === 'loading') {
+    metaEl.textContent = `◌ Đang kết nối tới luồng phát...`;
+    metaEl.style.color = 'var(--info)';
+    actionsEl.style.display = 'none';
+  } else if (st.state === 'offline') {
+    metaEl.textContent = `✕ Mất kết nối: ${st.reason || 'Không phản hồi'}`;
+    metaEl.style.color = 'var(--danger)';
+    if (s.page) {
+      actionsEl.style.display = 'flex';
+      actionsEl.innerHTML = `<a class="now-fallback-btn" href="${esc(s.page)}" target="_blank" rel="noopener">↗ Nghe trên trang chính thức</a>`;
+    } else {
+      actionsEl.style.display = 'none';
+    }
+  } else if (st.state === 'unsupported') {
+    metaEl.textContent = `⚠ Không hỗ trợ định dạng: ${st.reason || 'Trình duyệt không giải mã được'}`;
+    metaEl.style.color = 'var(--warn)';
+    if (s.page) {
+      actionsEl.style.display = 'flex';
+      actionsEl.innerHTML = `<a class="now-fallback-btn" href="${esc(s.page)}" target="_blank" rel="noopener">↗ Nghe trên trang chính thức</a>`;
+    } else {
+      actionsEl.style.display = 'none';
+    }
+  } else {
+    metaEl.textContent = `${langName(s.lang)} • Đã tạm dừng`;
+    metaEl.style.color = '';
+    actionsEl.style.display = 'none';
+  }
+}
+
+function cleanupStream() {
+  clearTimeout(connectTimer);
+  if (hlsPlayer) {
+    hlsPlayer.destroy();
+    hlsPlayer = null;
+  }
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+}
+
+function stopPlayback(markPaused = true) {
+  playAttemptToken++;
+  cleanupStream();
+  if (currentId && markPaused) {
+    const curSt = getStatus(currentId).state;
+    if (curSt === 'playing' || curSt === 'loading') {
+      setStatus(currentId, 'paused');
+    }
+  }
+}
+
+// Tính năng 1 & 2: Tự động nhận diện lỗi đường dẫn phát và phân loại lỗi chính xác
+function classifyUrlError(url) {
+  try {
+    const u = new URL(url);
+    if (!['http:', 'https:'].includes(u.protocol)) {
+      return { state: 'unsupported', reason: 'Giao thức không hỗ trợ (chỉ hỗ trợ HTTP/HTTPS).' };
+    }
+    if (window.location.protocol === 'https:' && u.protocol === 'http:') {
+      return { state: 'offline', reason: 'Trình duyệt chặn luồng HTTP không bảo mật trên trang HTTPS (Mixed Content).' };
+    }
+    const path = u.pathname.toLowerCase();
+    if (/\.(html?|php|aspx?|jsp)$/i.test(path)) {
+      return { state: 'unsupported', reason: 'Đường dẫn là trang web, không phải luồng âm thanh trực tiếp.' };
+    }
+    if (/\.(pls|asx|wma|ra|rm|ram|rtsp)$/i.test(path)) {
+      return { state: 'unsupported', reason: 'Định dạng luồng cũ không được trình duyệt web hỗ trợ.' };
+    }
+    return null;
+  } catch {
+    return { state: 'offline', reason: 'Đường dẫn URL không hợp lệ.' };
+  }
+}
+
+function handleStreamFailure(token, stationId, state, reason) {
+  if (token !== playAttemptToken) return;
+  cleanupStream();
+  setStatus(stationId, state, reason);
+  const s = stations.find(x => x.id === stationId);
+  toast(`${s ? s.name + ': ' : ''}${reason}`);
+}
+
+async function play(id) {
+  const s = stations.find(x => x.id === id);
+  if (!s) return;
+
+  if (!s.url) {
+    setStatus(s.id, 'offline', 'Chưa nhập đường dẫn phát trực tiếp.');
+    if (s.page) {
+      window.open(s.page, '_blank', 'noopener');
+      toast('Đài chưa có link stream. Đã mở trang nghe chính thức.');
+    } else {
+      toast('Đài này chưa có link stream và chưa có trang chính thức.');
+    }
+    return;
+  }
+
+  const curState = getStatus(id).state;
+  if (currentId === id && curState === 'playing') {
+    stopPlayback(true);
+    return;
+  }
+
+  // Kiểm tra sơ bộ URL trước khi kết nối
+  const preCheck = classifyUrlError(s.url);
+  if (preCheck) {
+    currentId = id;
+    cleanupStream();
+    setStatus(id, preCheck.state, preCheck.reason);
+    toast(`${s.name}: ${preCheck.reason}`);
+    return;
+  }
+
+  const token = ++playAttemptToken;
+  cleanupStream();
+  currentId = id;
+  audio.volume = Number(document.getElementById('volume').value);
+  setStatus(id, 'loading');
+
+  // Bộ đếm thời gian tự động phát hiện treo kết nối (12 giây)
+  connectTimer = setTimeout(() => {
+    if (token === playAttemptToken && getStatus(id).state === 'loading') {
+      handleStreamFailure(token, id, 'offline', 'Quá thời gian phản hồi (12s) – máy chủ không trả về tín hiệu.');
+    }
+  }, 12000);
+
+  const isHlsUrl = /\.m3u8($|\?|&)/i.test(s.url) || /\/hls\//i.test(s.url);
+
+  try {
+    if (isHlsUrl) {
+      if (window.Hls && Hls.isSupported()) {
+        hlsPlayer = new Hls({
+          enableWorker: true,
+          lowLatencyMode: false,
+          manifestLoadingTimeOut: 10000,
+          levelLoadingTimeOut: 10000
+        });
+        hlsPlayer.loadSource(s.url);
+        hlsPlayer.attachMedia(audio);
+
+        hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (token !== playAttemptToken) return;
+          audio.play().catch(err => {
+            if (token !== playAttemptToken) return;
+            clearTimeout(connectTimer);
+            if (err && err.name === 'NotAllowedError') {
+              setStatus(id, 'paused');
+              toast('Trình duyệt yêu cầu thao tác trực tiếp. Hãy nhấn nút ▶ lần nữa.');
+            } else {
+              handleStreamFailure(token, id, 'unsupported', 'Trình duyệt không thể giải mã luồng âm thanh HLS này.');
+            }
+          });
+        });
+
+        hlsPlayer.on(Hls.Events.ERROR, (event, data) => {
+          if (token !== playAttemptToken || !data.fatal) return;
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+            const code = data.response?.code;
+            const detail = code ? `Lỗi HTTP ${code}` : 'Lỗi mạng, CORS hoặc máy chủ từ chối kết nối';
+            handleStreamFailure(token, id, 'offline', `${detail}.`);
+          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+            handleStreamFailure(token, id, 'unsupported', 'Lỗi giải mã luồng media (codec không tương thích).');
+          } else {
+            handleStreamFailure(token, id, 'offline', 'Không thể khởi tạo luồng phát HLS.');
+          }
+        });
+      } else if (audio.canPlayType('application/vnd.apple.mpegurl')) {
+        audio.src = s.url;
+        await audio.play();
+      } else {
+        handleStreamFailure(token, id, 'unsupported', 'Trình duyệt không hỗ trợ phát định dạng HLS (.m3u8).');
+      }
+    } else {
+      audio.src = s.url;
+      await audio.play();
+    }
+  } catch (err) {
+    if (token !== playAttemptToken) return;
+    clearTimeout(connectTimer);
+    if (err && err.name === 'NotAllowedError') {
+      setStatus(id, 'paused');
+      toast('Trình duyệt chặn tự động phát. Hãy nhấn nút ▶ lần nữa.');
+    } else if (err && err.name === 'NotSupportedError') {
+      handleStreamFailure(token, id, 'unsupported', 'Định dạng âm thanh hoặc codec không được trình duyệt hỗ trợ.');
+    } else {
+      handleStreamFailure(token, id, 'offline', 'Không kết nối được tới máy chủ phát thanh.');
+    }
+  }
+}
+
+// Lắng nghe sự kiện từ thẻ <audio>
+audio.addEventListener('playing', () => {
+  clearTimeout(connectTimer);
+  if (currentId) {
+    setStatus(currentId, 'playing');
+  }
+});
+
+audio.addEventListener('waiting', () => {
+  if (currentId && getStatus(currentId).state === 'playing') {
+    setStatus(currentId, 'loading');
+    clearTimeout(connectTimer);
+    const token = playAttemptToken;
+    const id = currentId;
+    connectTimer = setTimeout(() => {
+      if (token === playAttemptToken && getStatus(id).state === 'loading') {
+        handleStreamFailure(token, id, 'offline', 'Mất tín hiệu giữa chừng (luồng bị ngắt kết nối).');
+      }
+    }, 12000);
+  }
+});
+
+audio.addEventListener('pause', () => {
+  clearTimeout(connectTimer);
+  if (currentId && getStatus(currentId).state === 'playing') {
+    setStatus(currentId, 'paused');
+  }
+});
+
+audio.addEventListener('ended', () => {
+  clearTimeout(connectTimer);
+  if (currentId) {
+    handleStreamFailure(playAttemptToken, currentId, 'offline', 'Luồng phát đã kết thúc hoặc ngừng truyền tín hiệu.');
+  }
+});
+
+audio.addEventListener('error', () => {
+  if (!currentId) return;
+  const curState = getStatus(currentId).state;
+  if (curState === 'offline' || curState === 'unsupported') return;
+
+  const errCode = audio.error ? audio.error.code : 0;
+  if (errCode === 4) {
+    // MEDIA_ERR_SRC_NOT_SUPPORTED
+    handleStreamFailure(playAttemptToken, currentId, 'unsupported', 'Định dạng âm thanh không được hỗ trợ hoặc đường dẫn không phải file âm thanh.');
+  } else if (errCode === 3) {
+    // MEDIA_ERR_DECODE
+    handleStreamFailure(playAttemptToken, currentId, 'unsupported', 'Lỗi giải mã dữ liệu âm thanh.');
+  } else {
+    // MEDIA_ERR_NETWORK (2) hoặc lỗi kết nối khác
+    handleStreamFailure(playAttemptToken, currentId, 'offline', 'Mất kết nối tới máy chủ hoặc đường dẫn không tồn tại.');
+  }
+});
+
+function openForm(s) {
+  document.getElementById('stationForm').reset();
+  document.getElementById('stationId').value = s?.id || '';
+  document.getElementById('dialogTitle').textContent = s ? 'Sửa đài phát thanh' : 'Thêm đài phát thanh';
+  if (s) {
+    stationName.value = s.name;
+    stationLang.value = s.lang;
+    stationUrl.value = s.url || '';
+    stationPage.value = s.page || '';
+    stationDesc.value = s.desc || '';
+  }
+  dialog.showModal();
+}
+
+cards.addEventListener('click', e => {
+  const b = e.target.closest('button[data-action]');
+  if (!b) return;
+  const s = stations.find(x => x.id === b.dataset.id);
+  if (!s) return;
+  const a = b.dataset.action;
+
+  if (a === 'play') play(s.id);
+  if (a === 'fav') {
+    s.fav = !s.fav;
+    saveStations();
+    render();
+  }
+  if (a === 'edit') openForm(s);
+  if (a === 'delete') {
+    // Tính năng 4: Xóa đài là xóa hẳn, không tự khôi phục khi tải lại trang
+    if (confirm(`Xóa hẳn đài "${s.name}" khỏi danh sách?`)) {
+      if (currentId === s.id) {
+        stopPlayback(false);
+        currentId = null;
+        updatePlayer();
+      }
+      if (starter.some(def => def.id === s.id)) {
+        const deletedIds = getDeletedIds();
+        deletedIds.add(s.id);
+        saveDeletedIds(deletedIds);
+      }
+      delete statusMap[s.id];
+      stations = stations.filter(x => x.id !== s.id);
+      saveStations();
+      render();
+      toast(`Đã xóa hẳn đài "${s.name}".`);
+    }
+  }
+});
+
+document.querySelectorAll('[data-filter],[data-chip]').forEach(b =>
+  b.addEventListener('click', () => {
+    filter = b.dataset.filter || b.dataset.chip;
+    render();
+  })
+);
+
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('addBtn').onclick = () => openForm();
+document.getElementById('manageBtn').onclick = () => openForm();
+document.getElementById('restoreBtn').onclick = restoreDefaultStations;
+document.getElementById('closeDialog').onclick = () => dialog.close();
+document.getElementById('cancelDialog').onclick = () => dialog.close();
+
+document.getElementById('stationForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = document.getElementById('stationId').value;
+  const existing = stations.find(s => s.id === id);
+  const item = {
+    id: id || 'custom_' + Date.now(),
+    name: stationName.value.trim(),
+    lang: stationLang.value,
+    url: stationUrl.value.trim(),
+    page: stationPage.value.trim(),
+    desc: stationDesc.value.trim(),
+    code: existing?.code || (stationName.value.trim().match(/[A-Z0-9]{1,3}/i) || ['FM'])[0].toUpperCase(),
+    official: existing ? !!existing.official : false,
+    fav: existing ? !!existing.fav : false
+  };
+
+  if (id) {
+    stations = stations.map(s => s.id === id ? item : s);
+    delete statusMap[id];
+  } else {
+    stations.push(item);
+  }
+
+  saveStations();
+  dialog.close();
+  render();
+  if (currentId === id) updatePlayer();
+  toast(id ? 'Đã cập nhật thông tin đài.' : 'Đã thêm đài mới vào danh sách cá nhân.');
+});
+
+document.getElementById('toggleBtn').onclick = () => {
+  const s = currentStation();
+  if (!s) {
+    toast('Hãy chọn một đài trước.');
+    return;
+  }
+  if (getStatus(s.id).state === 'playing') {
+    stopPlayback(true);
+  } else {
+    play(s.id);
+  }
+};
+
+function step(d) {
+  if (!stations.length) return;
+  const i = stations.findIndex(s => s.id === currentId);
+  for (let n = 1; n <= stations.length; n++) {
+    const s = stations[(i + d * n + stations.length * 2) % stations.length];
+    if (s.url) {
+      play(s.id);
+      return;
+    }
+  }
+  toast('Chưa có đài nào được nhập link stream.');
+}
+
+document.getElementById('prevBtn').onclick = () => step(-1);
+document.getElementById('nextBtn').onclick = () => step(1);
+
+document.getElementById('volume').oninput = e => {
+  audio.volume = Number(e.target.value);
+  document.getElementById('volText').textContent = Math.round(e.target.value * 100) + '%';
+};
+
+render();
+updatePlayer();
+</script>
+</body>
+</html>
